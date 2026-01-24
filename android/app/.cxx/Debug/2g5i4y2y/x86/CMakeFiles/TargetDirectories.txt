@@ -1,0 +1,2 @@
+C:/Srouce_Code/trade-zentrum-flutter-master/android/app/.cxx/Debug/2g5i4y2y/x86/CMakeFiles/edit_cache.dir
+C:/Srouce_Code/trade-zentrum-flutter-master/android/app/.cxx/Debug/2g5i4y2y/x86/CMakeFiles/rebuild_cache.dir

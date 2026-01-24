@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:math';
 import 'package:TradeZentrum/app/components/custom_appbar.dart';
+import 'package:go_router/go_router.dart';
 import 'package:TradeZentrum/app/controller/auth_controller.dart';
 import 'package:TradeZentrum/app/controller/down_Activity_controller.dart';
 import 'package:TradeZentrum/app/controller/up_activity_task_controller.dart';
@@ -234,26 +235,12 @@ class CheckListPage extends GetView<UpActivityTaskController> {
                                                       .taskId
                                                       .toString();
 
-                                              // Prepare the controller before navigation
-                                              final downController = Get.put(
-                                                  DownActivityTaskController());
-                                              downController.taskId.value =
-                                                  taskId;
-                                              downController.getTaskDetails(
-                                                endPoint:
-                                                    ApiUrl().getTaskDetails,
-                                                taskId: taskId,
-                                              );
-
-                                              Navigator.pushReplacement(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                      builder: (context) =>
-                                                          DownActivityTaskPage(
-                                                            pageTitle:
-                                                                pageTitle,
-                                                            taskId: taskId,
-                                                          )));
+                                              context.pushReplacementNamed(
+                                                  'down_activity',
+                                                  queryParameters: {
+                                                    'pageTitle': pageTitle,
+                                                    'taskId': taskId,
+                                                  });
                                             }
                                           },
                                           child: const Text(
@@ -269,22 +256,11 @@ class CheckListPage extends GetView<UpActivityTaskController> {
                                 .taskDetailsData.value.taskId
                                 .toString();
 
-                            // Prepare the controller before navigation
-                            final downController =
-                                Get.put(DownActivityTaskController());
-                            downController.taskId.value = taskId;
-                            downController.getTaskDetails(
-                              endPoint: ApiUrl().getTaskDetails,
-                              taskId: taskId,
-                            );
-
-                            Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => DownActivityTaskPage(
-                                          pageTitle: pageTitle,
-                                          taskId: taskId,
-                                        )));
+                            context.pushReplacementNamed('down_activity',
+                                queryParameters: {
+                                  'pageTitle': pageTitle,
+                                  'taskId': taskId,
+                                });
                           }
                         }
                       }

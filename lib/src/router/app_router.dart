@@ -7,6 +7,8 @@ import 'package:TradeZentrum/app/screens/login_page.dart';
 import 'package:TradeZentrum/app/screens/home/home_page.dart';
 import 'package:TradeZentrum/app/screens/connectivity/internet_connectivity.dart';
 
+import 'package:TradeZentrum/app/controller/down_Activity_controller.dart';
+import 'package:TradeZentrum/app/screens/down_activity_task_page.dart';
 import 'package:TradeZentrum/app/screens/upActivityTask/up_activity_task_page.dart';
 import 'package:TradeZentrum/app/screens/checklist_page.dart';
 import 'package:TradeZentrum/app/screens/update_password_page.dart';
@@ -88,6 +90,38 @@ final goRouter = GoRouter(
       builder: (context, state) {
         final pageTitle = state.uri.queryParameters['pageTitle'] ?? "Checklist";
         return CheckListPage(pageTitle: pageTitle);
+      },
+    ),
+    GoRoute(
+      path: '/down_activity',
+      name: 'down_activity',
+      builder: (context, state) {
+        final taskId = state.uri.queryParameters['taskId'] ?? "";
+        final pageTitle =
+            state.uri.queryParameters['pageTitle'] ?? "Down Activity";
+
+        // HYBRID COMPATIBILITY LAYER - Down Activity
+        // 1. Reset the Legacy Controller to ensure fresh state
+        if (Get.isRegistered<DownActivityTaskController>()) {
+          Get.delete<DownActivityTaskController>();
+        }
+
+        // 2. Initialize the Controller
+        final controller = Get.put(DownActivityTaskController());
+
+        // 3. Manually inject data
+        if (taskId.isNotEmpty) {
+          controller.taskId.value = taskId;
+          controller.getTaskDetails(
+              endPoint: controller.apiUrl.getTaskDetails, taskId: taskId);
+        }
+
+        return InternetConnectivity(
+          child: DownActivityTaskPage(
+            pageTitle: pageTitle,
+            taskId: taskId,
+          ),
+        );
       },
     ),
   ],

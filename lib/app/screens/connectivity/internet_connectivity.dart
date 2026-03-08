@@ -59,7 +59,7 @@ class _InternetConnectivityState extends State<InternetConnectivity> {
   Widget build(BuildContext context) {
     return Scaffold(
         body: _connectionStatus == ConnectivityResult.none
-            ? const NoInternetView()
+            ? NoInternetView(onRetry: () => initConnectivity())
             : widget.child);
   }
 }

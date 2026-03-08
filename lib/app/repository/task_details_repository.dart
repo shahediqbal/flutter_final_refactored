@@ -1,12 +1,16 @@
 import 'dart:developer';
 
 import 'package:TradeZentrum/app/services/api_services.dart';
+import 'package:TradeZentrum/src/core/errors/failures.dart';
+import 'package:TradeZentrum/src/core/errors/result.dart';
 
 class TaskDetailsRepository {
-  ApiService apiService = ApiService();
+  final ApiService apiService;
 
-  declareTaskStart({
-    String? endPoint,
+  TaskDetailsRepository(this.apiService);
+
+  Future<Result<Map<String, dynamic>>> declareTaskStart({
+    required String endPoint,
   }) async {
     ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
@@ -20,11 +24,11 @@ class TaskDetailsRepository {
           responseData.containsKey('dataObj')) {
         var dataObj = responseData['dataObj'];
         if (dataObj is Map && dataObj.containsKey('data')) {
-          return {"data": dataObj['data'] ?? {}, "status": true};
+          return Result.success(dataObj['data'] ?? {});
         }
-        return {"data": dataObj ?? {}, "status": true};
+        return Result.success(dataObj ?? {});
       }
-      return {"data": responseData ?? {}, "status": true};
+      return Result.success(responseData ?? {});
     } else {
       // FIXED: Handle both 'errMsg' and 'ErrMsg' (C# uses capital E)
       var errorData = response.error?.data;
@@ -32,185 +36,191 @@ class TaskDetailsRepository {
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  getTaskDetails({
-    String? endPoint,
+  Future<Result<dynamic>> getTaskDetails({
+    required String endPoint,
   }) async {
     ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
       log("Individual Task details: ${response.data}");
-      return {"data": response.data ?? {}, "status": true};
+      // Extract data from Dio Response
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to get task details";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  getLocations({String? endPoint}) async {
+  Future<Result<dynamic>> getLocations({required String endPoint}) async {
     ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? "";
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  getVehiclesList({String? endPoint}) async {
+  Future<Result<dynamic>> getVehiclesList({required String endPoint}) async {
     ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
       log("Vehicles List: ${response.data}");
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to get vehicles";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  addTransport({String? endpoint, Map<String, dynamic>? data}) async {
+  Future<Result<dynamic>> addTransport(
+      {required String endpoint, Map<String, dynamic>? data}) async {
     ApiResponse response =
         await apiService.postData(endpoint: endpoint, data: data);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to add transport";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  deleteTransport({String? endpoint}) async {
+  Future<Result<dynamic>> deleteTransport({required String endpoint}) async {
     ApiResponse response = await apiService.deleteData(endpoint: endpoint);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to delete transport";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  reachedTransport({String? endpoint, Map<String, dynamic>? data}) async {
+  Future<Result<dynamic>> reachedTransport(
+      {required String endpoint, Map<String, dynamic>? data}) async {
     ApiResponse response =
         await apiService.postData(endpoint: endpoint, data: data);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to reach location";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  updateTransport({String? endpoint, Map<String, dynamic>? data}) async {
+  Future<Result<dynamic>> updateTransport(
+      {required String endpoint, Map<String, dynamic>? data}) async {
     ApiResponse response =
         await apiService.updateData(endpoint: endpoint, data: data);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to update transport";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  declearCheckListCompletion({String? endpoint}) async {
+  Future<Result<dynamic>> declearCheckListCompletion(
+      {required String endpoint}) async {
     ApiResponse response = await apiService.getData(
       endpoint: endpoint,
     );
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to complete checklist";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  getOtp({String? endPoint, Map<String, dynamic>? data}) async {
+  Future<Result<dynamic>> getOtp(
+      {required String endPoint, Map<String, dynamic>? data}) async {
     ApiResponse response =
-        await apiService.postData(endpoint: endPoint!, data: data);
+        await apiService.postData(endpoint: endPoint, data: data);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to get OTP";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  verifyOtp({String? endPoint}) async {
-    ApiResponse response = await apiService.getData(endpoint: endPoint!);
+  Future<Result<dynamic>> verifyOtp({required String endPoint}) async {
+    ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to verify OTP";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  returnTask({String? endPoint}) async {
-    ApiResponse response = await apiService.getData(endpoint: endPoint!);
+  Future<Result<dynamic>> returnTask({required String endPoint}) async {
+    ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to return task";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 
-  taskAccomplish({String? endPoint}) async {
-    ApiResponse response = await apiService.getData(endpoint: endPoint!);
+  Future<Result<dynamic>> taskAccomplish({required String endPoint}) async {
+    ApiResponse response = await apiService.getData(endpoint: endPoint);
     if (response.success) {
-      return {"data": response.data ?? {}, "status": true};
+      return Result.success(response.data?.data ?? {});
     } else {
       var errorData = response.error?.data;
       String errorMsg = "Failed to accomplish task";
       if (errorData is Map) {
         errorMsg = errorData['errMsg'] ?? errorData['ErrMsg'] ?? errorMsg;
       }
-      return {"data": errorMsg, "status": false};
+      return Result.failure(Failure.server(message: errorMsg));
     }
   }
 }

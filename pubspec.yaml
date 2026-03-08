@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.1+5
+version: 1.0.1+7
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -37,7 +37,6 @@ dependencies:
   
   # State Management
   flutter_riverpod: ^2.4.0
-  riverpod_annotation: ^2.3.0
   
   # Routing
   go_router: ^13.0.0
@@ -45,17 +44,18 @@ dependencies:
   # Networking
   dio: ^5.4.1
   
-  # Storage
-  shared_preferences: ^2.2.2
+  # Security
   flutter_secure_storage: ^9.0.0
   
   # Utilities
+  shared_preferences: ^2.2.2
   jwt_decoder: ^2.0.1
   permission_handler: ^11.3.0
   geolocator: ^13.0.3
   geolocator_android: 4.6.1
   connectivity_plus: ^6.1.4
   intl: ^0.19.0
+  uuid: ^4.3.3
   
   # UI
   flutter_easyloading: ^3.0.5
@@ -67,10 +67,6 @@ dependencies:
   # Serialization
   freezed_annotation: ^2.4.1
   json_annotation: ^4.8.1
-  
-  # GetX (keep for now, will remove after refactor)
-  get: ^4.6.6
-  get_storage: ^2.1.1
 
 
 dev_dependencies:
@@ -83,7 +79,6 @@ dev_dependencies:
   build_runner: ^2.4.6
   freezed: ^2.4.1
   json_serializable: ^6.7.1
-  riverpod_generator: ^2.3.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

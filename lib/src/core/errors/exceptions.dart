@@ -9,51 +9,51 @@ abstract class AppException implements Exception {
 }
 
 class NetworkException extends AppException {
-  NetworkException(String message, {String? code})
-      : super(message, code: code ?? 'NETWORK_ERROR');
+  NetworkException(super.message, {String? code})
+      : super(code: code ?? 'NETWORK_ERROR');
 }
 
 class ServerException extends AppException {
   final int? statusCode;
 
   ServerException(
-    String message, {
+    super.message, {
     this.statusCode,
     String? code,
-  }) : super(message, code: code ?? 'SERVER_ERROR');
+  }) : super(code: code ?? 'SERVER_ERROR');
 }
 
 class AuthException extends AppException {
-  AuthException(String message, {String? code})
-      : super(message, code: code ?? 'AUTH_ERROR');
+  AuthException(super.message, {String? code})
+      : super(code: code ?? 'AUTH_ERROR');
 }
 
 class ValidationException extends AppException {
   final String? field;
 
   ValidationException(
-    String message, {
+    super.message, {
     this.field,
     String? code,
-  }) : super(message, code: code ?? 'VALIDATION_ERROR');
+  }) : super(code: code ?? 'VALIDATION_ERROR');
 }
 
 class TimeoutException extends AppException {
-  TimeoutException(String message, {String? code})
-      : super(message, code: code ?? 'TIMEOUT_ERROR');
+  TimeoutException(super.message, {String? code})
+      : super(code: code ?? 'TIMEOUT_ERROR');
 }
 
 class LocationException extends AppException {
-  LocationException(String message, {String? code})
-      : super(message, code: code ?? 'LOCATION_ERROR');
+  LocationException(super.message, {String? code})
+      : super(code: code ?? 'LOCATION_ERROR');
 }
 
 class CacheException extends AppException {
-  CacheException(String message, {String? code})
-      : super(message, code: code ?? 'CACHE_ERROR');
+  CacheException(super.message, {String? code})
+      : super(code: code ?? 'CACHE_ERROR');
 }
 
 class UnknownException extends AppException {
-  UnknownException(String message, {String? code})
-      : super(message, code: code ?? 'UNKNOWN_ERROR');
+  UnknownException(super.message, {String? code})
+      : super(code: code ?? 'UNKNOWN_ERROR');
 }

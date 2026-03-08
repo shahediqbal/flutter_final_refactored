@@ -5,16 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../../../model/get_tasks_model.dart';
 
-class TaskListItemView extends StatefulWidget {
+class TaskListItemView extends StatelessWidget {
   final TaskData taskData;
 
   const TaskListItemView({super.key, required this.taskData});
 
-  @override
-  State<TaskListItemView> createState() => _TaskListItemViewState();
-}
-
-class _TaskListItemViewState extends State<TaskListItemView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -33,8 +28,9 @@ class _TaskListItemViewState extends State<TaskListItemView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.taskData.taskName ?? "N/A",
-                    style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.normal),
+                    taskData.taskName ?? "N/A",
+                    style: theme.textTheme.displaySmall
+                        ?.copyWith(fontWeight: FontWeight.normal),
                   ),
                   const SizedBox(
                     height: 8,
@@ -47,11 +43,11 @@ class _TaskListItemViewState extends State<TaskListItemView> {
                           children: [
                             TaskInfoWidget(
                               icon: "assets/ic_invoice.png",
-                              data: widget.taskData.soSystemNo ?? "N/A",
+                              data: taskData.soSystemNo ?? "N/A",
                             ),
                             TaskInfoWidget(
                               icon: "assets/ic_building.png",
-                              data: widget.taskData.taskDestination ?? "N/A",
+                              data: taskData.taskDestination ?? "N/A",
                               width: 22,
                               space: 3,
                             ),
@@ -61,8 +57,8 @@ class _TaskListItemViewState extends State<TaskListItemView> {
                       const SizedBox(
                         width: 4,
                       ),
-
-                      if(widget.taskData.taskStartTime == null && widget.taskData.taskEndTime == null)
+                      if (taskData.taskStartTime == null &&
+                          taskData.taskEndTime == null)
                         Container(
                           decoration: BoxDecoration(
                             color: ColorConstant().baseColor,
@@ -76,8 +72,8 @@ class _TaskListItemViewState extends State<TaskListItemView> {
                             size: 20,
                           ),
                         ),
-
-                      if(widget.taskData.taskStartTime != null && widget.taskData.taskEndTime == null)
+                      if (taskData.taskStartTime != null &&
+                          taskData.taskEndTime == null)
                         Container(
                           decoration: BoxDecoration(
                             color: ColorConstant().baseColor,
@@ -91,12 +87,14 @@ class _TaskListItemViewState extends State<TaskListItemView> {
                             size: 20,
                           ),
                         ),
-                      const SizedBox(width: 15,),
+                      const SizedBox(
+                        width: 15,
+                      ),
                     ],
                   ),
                   TaskInfoWidget(
                       icon: "assets/ic_location.png",
-                      data: widget.taskData.taskDestinationAddress ?? "N/A",
+                      data: taskData.taskDestinationAddress ?? "N/A",
                       textStyle: theme.textTheme.titleMedium),
                 ],
               ),
@@ -106,6 +104,4 @@ class _TaskListItemViewState extends State<TaskListItemView> {
       ),
     );
   }
-
-
 }

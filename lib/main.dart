@@ -2,12 +2,17 @@ import 'package:TradeZentrum/app/utils/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:get/get.dart';
 import 'package:TradeZentrum/src/router/app_router.dart';
+import 'package:TradeZentrum/src/core/offline/sync_service.dart';
 
 import 'app/utils/color_const.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize offline sync service
+  await SyncService().initialize();
+
   runApp(const ProviderScope(child: MyApp()));
 }
 
@@ -18,12 +23,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // We use GetMaterialApp.router to maintain backward compatibility with GetX
-    // while enabling the new GoRouter architecture.
-    return GetMaterialApp.router(
-      routeInformationParser: goRouter.routeInformationParser,
-      routerDelegate: goRouter.routerDelegate,
-      routeInformationProvider: goRouter.routeInformationProvider,
+    return MaterialApp.router(
+      routerConfig: goRouter,
       debugShowCheckedModeBanner: false,
       title: 'Trade Zentrum',
       theme: ThemeData(
@@ -38,20 +39,19 @@ class MyApp extends StatelessWidget {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ButtonStyle(
-            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+            shape: WidgetStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            padding: MaterialStateProperty.all<EdgeInsets>(
+            padding: WidgetStateProperty.all<EdgeInsets>(
                 const EdgeInsets.symmetric(horizontal: 15, vertical: 3)),
-            backgroundColor:
-                MaterialStatePropertyAll(ColorConstant().baseColor),
-            surfaceTintColor: MaterialStateProperty.all<Color>(
+            backgroundColor: WidgetStatePropertyAll(ColorConstant().baseColor),
+            surfaceTintColor: WidgetStateProperty.all<Color>(
                 ColorConstant.secondaryThemeColor),
-            foregroundColor: MaterialStateProperty.all<Color>(
+            foregroundColor: WidgetStateProperty.all<Color>(
                 ColorConstant.secondaryThemeColor),
-            textStyle: MaterialStateProperty.all<TextStyle>(defaultTextTheme
+            textStyle: WidgetStateProperty.all<TextStyle>(defaultTextTheme
                 .titleMedium!
                 .copyWith(color: ColorConstant.secondaryThemeColor)),
           ),

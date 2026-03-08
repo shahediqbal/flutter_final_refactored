@@ -1,9 +1,10 @@
-import 'package:TradeZentrum/app/controller/auth_controller.dart';
+import 'package:TradeZentrum/app/controller/auth_provider.dart';
 import 'package:TradeZentrum/app/utils/color_const.dart';
+import 'package:TradeZentrum/src/core/offline/sync_status_indicator.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CustomAppBar extends StatelessWidget {
+class CustomAppBar extends ConsumerWidget {
   final List<VoidCallback>? onTapList;
   final String? toPage;
   final VoidCallback? onBackTap;
@@ -21,8 +22,7 @@ class CustomAppBar extends StatelessWidget {
       this.appBarBgColor});
 
   @override
-  Widget build(BuildContext context) {
-    final authController = Get.put(AuthController());
+  Widget build(BuildContext context, WidgetRef ref) {
     // final taskDetailsController = Get.put(TaskDetailsController());
 
     return AppBar(
@@ -39,22 +39,11 @@ class CustomAppBar extends StatelessWidget {
       leading: InkWell(
         onTap: toPage == "Home"
             ? () {
-                //Get.to(() => HomePage());
-                //Scaffold.of(context).openDrawer();
+                // Drawer logic if needed
               }
             : onBackTap ??
-                () async {
-                  authController.oldPasswordTextEditingController.value.clear();
-                  authController.newPasswordTextEditingController.value.clear();
-                  authController.confirmNewPasswordTextEditingController.value
-                      .clear();
-
-                  authController.oldPasswordValidate.value = "";
-                  authController.newPasswordValidate.value = "";
-                  authController.confirmPasswordValidate.value = "";
-                  if (!await authController.checkLocationStatus()) {
-                    authController.logout();
-                  } else {
+                () {
+                  if (context.mounted) {
                     Navigator.of(context).pop(true);
                   }
                 },
@@ -118,6 +107,11 @@ class CustomAppBar extends StatelessWidget {
       actions: actions ??
           (toPage == "Home"
               ? [
+                  // Sync status indicator
+                  const Padding(
+                    padding: EdgeInsets.only(right: 8.0),
+                    child: SyncStatusIndicator(showBadge: true, showIcon: true),
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
                     child: PopupMenuButton(
@@ -166,11 +160,15 @@ class CustomAppBar extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 10),
                                 Text(
-                                  "${authController.userProfile.value.userFullName}",
+                                  ref
+                                          .watch(authProvider)
+                                          .userProfile
+                                          ?.userFullName ??
+                                      "",
                                   style: const TextStyle(color: Colors.white),
                                 ),
                                 Text(
-                                  "Role: ${authController.userProfile.value.roleName}",
+                                  "Role: ${ref.watch(authProvider).userProfile?.roleName ?? ""}",
                                   style: const TextStyle(color: Colors.white),
                                 ),
                                 const SizedBox(height: 10),

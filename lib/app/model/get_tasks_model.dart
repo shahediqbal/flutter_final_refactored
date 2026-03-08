@@ -9,11 +9,11 @@ class GetTasksModel {
     statusCode = json['statusCode'];
     message = json['message'];
     dataObj =
-        json['dataObj'] != null ?  DataObj.fromJson(json['dataObj']) : null;
+        json['dataObj'] != null ? DataObj.fromJson(json['dataObj']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  {};
+    final Map<String, dynamic> data = {};
     data['statusCode'] = statusCode;
     data['message'] = message;
     if (dataObj != null) {
@@ -32,13 +32,13 @@ class DataObj {
     if (json['data'] != null) {
       data = <TaskData>[];
       json['data'].forEach((v) {
-        data!.add( TaskData.fromJson(v));
+        data!.add(TaskData.fromJson(v));
       });
     }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  {};
+    final Map<String, dynamic> data = {};
     if (this.data != null) {
       data['data'] = this.data!.map((v) => v.toJson()).toList();
     }
@@ -95,11 +95,12 @@ class TaskData {
     taskStatus = json['taskStatus'];
     taskAssignBy = json['taskAssignBy'];
     taskChannelId = json['taskChannelId'];
-    taskGroupId = json['taskGroupId'];
+    // Handle both camelCase and PascalCase from API
+    taskGroupId = json['taskGroupId'] ?? json['TaskGroupId'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  {};
+    final Map<String, dynamic> data = {};
     data['taskId'] = taskId;
     data['taskName'] = taskName;
     data['empFirstName'] = empFirstName;

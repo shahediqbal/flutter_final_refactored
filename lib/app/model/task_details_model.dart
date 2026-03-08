@@ -125,8 +125,9 @@ class TaskDetailsData {
     soSystemNo = json['soSystemNo'];
     taskAssignBy = json['taskAssignBy'];
     taskChannelId = json['taskChannelId'];
-    taskGroupId = json['taskGroupId'];
-    taskOtpVerified = json['taskOtpVerified'];
+    // Handle both camelCase and PascalCase from API
+    taskGroupId = json['taskGroupId'] ?? json['TaskGroupId'];
+    taskOtpVerified = json['taskOtpVerified'] ?? json['TaskOtpVerified'];
     if (json['taskChecklistsData'] != null) {
       taskChecklistsData = <TaskChecklistsData>[];
       json['taskChecklistsData'].forEach((v) {

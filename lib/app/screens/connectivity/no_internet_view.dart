@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 class NoInternetView extends StatelessWidget {
-  const NoInternetView({super.key});
+  final VoidCallback? onRetry;
+
+  const NoInternetView({super.key, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -14,14 +16,41 @@ class NoInternetView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset("assets/img_no_internet.jpg", width: MediaQuery.sizeOf(context).width/1.3,),
-            const SizedBox(height: 20,),
-            Text("Whoops!", style: theme.textTheme.displayMedium,),
-            const SizedBox(height: 10,),
-            Text("Slow or no internet connections!", style: theme.textTheme.bodyLarge?.copyWith(color: Colors.grey, fontSize: 16),),
-            Text("Please check your internet connection.", style: theme.textTheme.bodyLarge?.copyWith(color: Colors.grey,fontSize: 16),),
-            const SizedBox(height: 25,),
-            ElevatedButton(onPressed: (){}, child: const Text("Try Again!")),
+            Image.asset(
+              "assets/img_no_internet.jpg",
+              width: MediaQuery.sizeOf(context).width / 1.3,
+            ),
+            const SizedBox(
+              height: 20,
+            ),
+            Text(
+              "Whoops!",
+              style: theme.textTheme.displayMedium,
+            ),
+            const SizedBox(
+              height: 10,
+            ),
+            Text(
+              "Slow or no internet connections!",
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(color: Colors.grey, fontSize: 16),
+            ),
+            Text(
+              "Please check your internet connection.",
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(color: Colors.grey, fontSize: 16),
+            ),
+            const SizedBox(
+              height: 25,
+            ),
+            ElevatedButton(
+              onPressed: onRetry ??
+                  () {
+                    // Default: trigger connectivity re-check by popping and re-entering
+                    Navigator.of(context).maybePop();
+                  },
+              child: const Text("Try Again!"),
+            ),
           ],
         ),
       ),

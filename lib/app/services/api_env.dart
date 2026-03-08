@@ -1,9 +1,14 @@
 class ApiUrl {
-  final String baseUrl = "https://octopi.algologix.com.bd/api/";
-  //final String baseUrl = "https://api.tradezentrum.com/api/";
-  //final String baseUrl = "http://localhost:5000/api/";
-  //final String baseUrl = "http://localhost:56558/api/";
-  // final String baseUrl = "http://localhost:5000/api/proxy/";
+  static const String _env =
+      String.fromEnvironment('ENV', defaultValue: 'staging');
+
+  final String baseUrl = _env == 'production'
+      ? 'https://api.tradezentrum.com/api/'
+      : 'https://octopi.algologix.com.bd/api/';
+
+  // Uncomment for local development:
+  // final String baseUrl = "http://localhost:5000/api/";
+
   final String signInUrl = "Auth/Login";
   final String updatePasswordUrl = "User/ChangePassword";
   final String getTasks = "Task/GetTasks/${0}/${-1}";

@@ -9,11 +9,11 @@ class DeclearTaskStartModel {
     statusCode = json['statusCode'];
     message = json['message'];
     dataObj =
-        json['dataObj'] != null ?  DataObj.fromJson(json['dataObj']) : null;
+        json['dataObj'] != null ? DataObj.fromJson(json['dataObj']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  {};
+    final Map<String, dynamic> data = {};
     data['statusCode'] = statusCode;
     data['message'] = message;
     if (dataObj != null) {
@@ -29,13 +29,13 @@ class DataObj {
   DataObj({data});
 
   DataObj.fromJson(Map<String, dynamic> json) {
-    data = json['data'] != null ?  Data.fromJson(json['data']) : null;
+    data = json['data'] != null ? Data.fromJson(json['data']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  {};
+    final Map<String, dynamic> data = {};
     data['data'] = this.data!.toJson();
-      return data;
+    return data;
   }
 }
 
@@ -93,12 +93,13 @@ class Data {
     taskRelatedTaskId = json['taskRelatedTaskId'];
     taskAssignBy = json['taskAssignBy'];
     taskChannelId = json['taskChannelId'];
-    taskGroupId = json['taskGroupId'];
-    taskOtpVerified = json['taskOtpVerified'];
+    // Handle both camelCase and PascalCase from API
+    taskGroupId = json['taskGroupId'] ?? json['TaskGroupId'];
+    taskOtpVerified = json['taskOtpVerified'] ?? json['TaskOtpVerified'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  {};
+    final Map<String, dynamic> data = {};
     data['taskId'] = taskId;
     data['taskName'] = taskName;
     data['taskDescription'] = taskDescription;

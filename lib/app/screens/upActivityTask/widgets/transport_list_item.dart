@@ -2,8 +2,7 @@ import 'package:TradeZentrum/app/utils/color_const.dart';
 import 'package:dotted_line/dotted_line.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+// Removed unnecessary imports; material covers required widgets
 // import 'package:geolocator/geolocator.dart';
 
 import '../../../model/task_details_model.dart';
@@ -13,7 +12,9 @@ class TransportListItem extends StatefulWidget {
   final Function(String)? onSelected;
 
   const TransportListItem(
-      {super.key, required this.onSelected, required this.taskTransportationData});
+      {super.key,
+      required this.onSelected,
+      required this.taskTransportationData});
 
   @override
   State<TransportListItem> createState() => _TransportListItemState();
@@ -54,10 +55,13 @@ class _TransportListItemState extends State<TransportListItem> {
                           children: [
                             Text(
                               "From",
-                              style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(fontSize: 10),
                             ),
                             Text(
-                              widget.taskTransportationData.taskTransportationStartLocation ?? "",
+                              widget.taskTransportationData
+                                      .taskTransportationStartLocation ??
+                                  "",
                               style: theme.textTheme.titleMedium,
                             ),
                           ],
@@ -98,7 +102,8 @@ class _TransportListItemState extends State<TransportListItem> {
                             ),
                             Text(
                               widget.taskTransportationData.vehicleName ?? "",
-                              style: theme.textTheme.titleMedium?.copyWith(color: ColorConstant.green),
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(color: ColorConstant.green),
                             ),
                           ],
                         ),
@@ -123,10 +128,13 @@ class _TransportListItemState extends State<TransportListItem> {
                           children: [
                             Text(
                               "To",
-                              style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(fontSize: 10),
                             ),
                             Text(
-                              widget.taskTransportationData.taskTransportationEndLocation ?? "",
+                              widget.taskTransportationData
+                                      .taskTransportationEndLocation ??
+                                  "",
                               style: theme.textTheme.titleMedium,
                             ),
                           ],
@@ -153,8 +161,12 @@ class _TransportListItemState extends State<TransportListItem> {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    if (widget.taskTransportationData.taskTransportationEndLat == null &&
-                        widget.taskTransportationData.taskTransportationEndLong == null)
+                    if (widget.taskTransportationData
+                                .taskTransportationEndLat ==
+                            null &&
+                        widget.taskTransportationData
+                                .taskTransportationEndLong ==
+                            null)
                       PopupMenuButton<String>(
                           icon: Container(
                             decoration: BoxDecoration(
@@ -172,7 +184,8 @@ class _TransportListItemState extends State<TransportListItem> {
                           offset: const Offset(0, 40),
                           padding: EdgeInsets.zero,
                           onSelected: widget.onSelected,
-                          itemBuilder: (context) => [..._menuList.map(buildItem)]),
+                          itemBuilder: (context) =>
+                              [..._menuList.map(buildItem)]),
                     //const Spacer(),
                     Text(
                       "Cost",

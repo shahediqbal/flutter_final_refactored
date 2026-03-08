@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:TradeZentrum/app/services/secure_storage_instance.dart';
 import 'package:go_router/go_router.dart';
-import 'package:get/get.dart';
-import 'package:TradeZentrum/app/controller/up_activity_task_controller.dart';
 import 'package:TradeZentrum/app/screens/splash_page.dart';
 import 'package:TradeZentrum/app/screens/login_page.dart';
 import 'package:TradeZentrum/app/screens/home/home_page.dart';
 import 'package:TradeZentrum/app/screens/connectivity/internet_connectivity.dart';
 
-import 'package:TradeZentrum/app/controller/down_Activity_controller.dart';
 import 'package:TradeZentrum/app/screens/down_activity_task_page.dart';
 import 'package:TradeZentrum/app/screens/upActivityTask/up_activity_task_page.dart';
-import 'package:TradeZentrum/app/screens/checklist_page.dart';
 import 'package:TradeZentrum/app/screens/update_password_page.dart';
+import 'package:TradeZentrum/app/screens/mobile_number_verify_page.dart';
+import 'package:TradeZentrum/app/screens/checklist_page.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 
-// GLOBAL KEYS FOR NAVIGATION
-// We expose this so we can share it with GetX (Legacy)
+// Global key for navigation
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// GoRouter configuration
@@ -31,7 +30,7 @@ final goRouter = GoRouter(
       ),
     ),
 
-    // === LEGACY ROUTES (For GetX Compatibility) ===
+    // === ROUTES ===
     GoRoute(
       path: '/login',
       name: 'login',
@@ -40,7 +39,10 @@ final goRouter = GoRouter(
     GoRoute(
       path: '/home',
       name: 'home',
-      builder: (context, state) => const HomePage(),
+      builder: (context, state) {
+        final reload = state.uri.queryParameters['reload'] == 'true';
+        return HomePage(reload: reload);
+      },
     ),
     GoRoute(
       path: '/update_password',
@@ -55,41 +57,16 @@ final goRouter = GoRouter(
       path: '/task_details',
       name: 'task_details',
       builder: (context, state) {
-        // We use query params for simple data passing
         final taskId = state.uri.queryParameters['taskId'] ?? "";
         final pageTitle =
             state.uri.queryParameters['pageTitle'] ?? "Task Details";
 
-        // HYBRID COMPATIBILITY LAYER
-        // 1. Reset the Legacy Controller to ensure fresh state
-        if (Get.isRegistered<UpActivityTaskController>()) {
-          Get.delete<UpActivityTaskController>();
-        }
-
-        // 2. Initialize the Controller
-        final controller = Get.put(UpActivityTaskController());
-
-        // 3. Manually inject data since Get.arguments is not available in GoRouter
-        if (taskId.isNotEmpty) {
-          controller.taskId.value = taskId;
-          // Trigger the data fetch manually
-          controller.getTaskDetails(
-              endPoint: controller.apiUrl.getTaskDetails, taskId: taskId);
-        }
-
         return InternetConnectivity(
           child: UpActivityTaskPage(
             pageTitle: pageTitle,
+            taskId: taskId,
           ),
         );
-      },
-    ),
-    GoRoute(
-      path: '/checklist',
-      name: 'checklist',
-      builder: (context, state) {
-        final pageTitle = state.uri.queryParameters['pageTitle'] ?? "Checklist";
-        return CheckListPage(pageTitle: pageTitle);
       },
     ),
     GoRoute(
@@ -100,26 +77,33 @@ final goRouter = GoRouter(
         final pageTitle =
             state.uri.queryParameters['pageTitle'] ?? "Down Activity";
 
-        // HYBRID COMPATIBILITY LAYER - Down Activity
-        // 1. Reset the Legacy Controller to ensure fresh state
-        if (Get.isRegistered<DownActivityTaskController>()) {
-          Get.delete<DownActivityTaskController>();
-        }
-
-        // 2. Initialize the Controller
-        final controller = Get.put(DownActivityTaskController());
-
-        // 3. Manually inject data
-        if (taskId.isNotEmpty) {
-          controller.taskId.value = taskId;
-          controller.getTaskDetails(
-              endPoint: controller.apiUrl.getTaskDetails, taskId: taskId);
-        }
-
         return InternetConnectivity(
           child: DownActivityTaskPage(
             pageTitle: pageTitle,
             taskId: taskId,
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/mobile_verify',
+      name: 'mobile_verify',
+      builder: (context, state) {
+        final taskId = state.uri.queryParameters['taskId'] ?? "";
+        return MobileNumberVerifyPage(taskId: taskId);
+      },
+    ),
+    GoRoute(
+      path: '/checklist',
+      name: 'checklist',
+      builder: (context, state) {
+        final taskId = state.uri.queryParameters['taskId'] ?? "";
+        final pageTitle = state.uri.queryParameters['pageTitle'] ?? "Checklist";
+        return InternetConnectivity(
+          child: CheckListPage(
+            pageTitle: pageTitle,
+            taskId: taskId,
+            activityType: 0,
           ),
         );
       },
@@ -133,9 +117,37 @@ final goRouter = GoRouter(
       ),
     );
   },
-  // TODO: Implement Auth Guard in Phase 4 Step 2
-  redirect: (context, state) {
-    // Legacy AuthController handles its own redirection for now
+  redirect: (context, state) async {
+    final path = state.uri.path;
+    debugPrint('=== ROUTER REDIRECT === path: $path');
+
+    // Allow public paths without token check
+    const publicPaths = {'/', '/login'};
+    if (publicPaths.contains(path)) {
+      debugPrint('=== PUBLIC/ALLOWED PATH - NO REDIRECT ===');
+      return null;
+    }
+
+    // Read token from shared secure storage instance
+    final token = await secureStorage.read(key: 'token');
+    debugPrint('=== TOKEN CHECK === token length: ${token?.length ?? 0}');
+
+    if (token == null || token.isEmpty) {
+      debugPrint('=== NO TOKEN - REDIRECTING TO LOGIN ===');
+      return '/login';
+    }
+
+    try {
+      if (JwtDecoder.isExpired(token)) {
+        debugPrint('=== TOKEN EXPIRED - REDIRECTING TO LOGIN ===');
+        return '/login';
+      }
+    } catch (e) {
+      debugPrint('=== JWT DECODE ERROR: $e ===');
+      return '/login';
+    }
+
+    debugPrint('=== TOKEN VALID - ALLOWING NAVIGATION ===');
     return null;
   },
 );

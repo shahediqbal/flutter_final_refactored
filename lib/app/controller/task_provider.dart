@@ -314,7 +314,7 @@ class TaskNotifier extends AutoDisposeFamilyNotifier<TaskState, TaskFamilyArg> {
 
       final repo = ref.read(taskDetailsRepositoryProvider);
       final result = await repo.addTransport(
-          endpoint: _apiUrl.addTransportation + arg.taskId, data: request);
+          endpoint: "${_apiUrl.addTransportation}${arg.taskId}", data: request);
 
       result.when(success: (_) async {
         await _getTaskDetails();
@@ -356,7 +356,8 @@ class TaskNotifier extends AutoDisposeFamilyNotifier<TaskState, TaskFamilyArg> {
 
       final repo = ref.read(taskDetailsRepositoryProvider);
       final result = await repo.updateTransport(
-          endpoint: _apiUrl.updateTransportation + arg.taskId, data: request);
+          endpoint: "${_apiUrl.updateTransportation}${arg.taskId}",
+          data: request);
 
       result.when(success: (_) async {
         await _getTaskDetails();
